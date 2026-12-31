@@ -136,6 +136,21 @@ const STAGES = [
       ],
     },
       {
+      id: 'k1',
+      name: '연쇄 반응',
+      goal: '빨강 하나로 시작해 초록까지 켜라. 필요 없는 부품도 섞여 있다.',
+      hint: '초록 레이저를 깨우는 검출기와 문을 여는 검출기가 다르다. 빨강을 둘로 나눠야 둘 다 켠다.',
+      lasers: [{ x: 90, y: 520, a: 0, lam: [650] }, { x: 90, y: 100, a: 0, lam: [532], need: 0 }],
+      targets: [{ x: 300, y: 300, lam: 650 }, { x: 700, y: 300, lam: 650 }, { x: 910, y: 100, lam: 532 }],
+      forbid: [{ x: 930, y: 520 }],
+      obstacles: [{ x: 590, y: 50, w: 24, h: 100, gate: 1 }],
+      pieces: [
+        { type: 'splitter', len: 70, tray: true, move: true, rot: true, x: 0, y: 0, a: 0, sol: { x: 300, y: 520, a: -45 } },
+        { type: 'mirror', len: 70, tray: true, move: true, rot: true, x: 0, y: 0, a: 0, sol: { x: 700, y: 520, a: -45 } },
+        { type: 'mirror', len: 70, tray: true, move: true, rot: true, x: 0, y: 0, a: 0, sol: { x: 0, y: 0, a: 0, off: true } },
+      ],
+    },
+      {
       id: 'r3',
       name: '미로',
       goal: '벽을 돌아 왼쪽 아래 검출기로. 오른쪽 경보 센서는 피해서.',
@@ -410,3 +425,25 @@ const STAGES = [
   },
 ];
 const LEVELS = STAGES.flatMap((st, si) => st.levels.map((l, li) => ({ ...l, stage: si, code: `${si + 1}-${li + 1}` })));
+
+const LAB = {
+  id: 'lab',
+  lab: true,
+  stage: -1,
+  code: 'LAB',
+  name: '실험실',
+  goal: '목표 없음. 트레이의 부품을 마음껏 놓고 빛이 어떻게 가는지 봐라.',
+  hint: '부품을 누르면 오른쪽 위에 입사각, 굴절각, 회절각이 나온다.',
+  lasers: [{ x: 90, y: 300, a: 0, lam: [650, 532, 405] }],
+  targets: [],
+  obstacles: [],
+  pieces: [
+    ...Array.from({ length: 4 }, () => ({ type: 'mirror', len: 70, tray: true, move: true, rot: true, x: 0, y: 0, a: -45, sol: { x: 0, y: 0, a: 0 } })),
+    ...Array.from({ length: 2 }, () => ({ type: 'splitter', len: 70, tray: true, move: true, rot: true, x: 0, y: 0, a: -45, sol: { x: 0, y: 0, a: 0 } })),
+    { type: 'prism', size: 150, apex: 50, glass: 'SF11', tray: true, move: true, rot: true, x: 0, y: 0, a: 0, sol: { x: 0, y: 0, a: 0 } },
+    { type: 'rt', size: 150, glass: 'BK7', tray: true, move: true, rot: true, x: 0, y: 0, a: 0, sol: { x: 0, y: 0, a: 0 } },
+    { type: 'block', w: 40, h: 160, glass: 'BK7', tray: true, move: true, rot: true, x: 0, y: 0, a: 20, sol: { x: 0, y: 0, a: 0 } },
+    { type: 'grating', len: 100, lpm: 600, choices: [300, 600, 1200], tray: true, move: true, rot: true, x: 0, y: 0, a: 90, sol: { x: 0, y: 0, a: 0 } },
+    ...[650, 532, 405].map(pass => ({ type: 'filter', pass, len: 60, tray: true, move: true, rot: true, x: 0, y: 0, a: 90, sol: { x: 0, y: 0, a: 0 } })),
+  ],
+};

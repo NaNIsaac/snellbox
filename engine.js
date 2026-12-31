@@ -204,7 +204,7 @@ const Engine = (() => {
       for (const [lam, I] of e) if (I >= (t.min ?? 0.04)) lit[i].add(+lam);
     });
     const full = (L.targets ?? []).map((t, i) => (t.lam ? lit[i].has(t.lam) : lit[i].size > 0));
-    const solved = full.every(Boolean) && !burnt.some(Boolean);
+    const solved = full.length > 0 && full.every(Boolean) && !burnt.some(Boolean);
     return { beams, events, lit, burnt, solved, level, full };
   }
 
