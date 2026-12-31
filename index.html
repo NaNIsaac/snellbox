@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Snellbox</title>
-<meta name="claude:search" content="Snellbox는 광학 테이블 위에서 거울, 유리판, 프리즘, 회절격자를 옮기고 돌려 레이저를 검출기에 맞추는 물리 퍼즐 게임입니다. 반사, 굴절과 전반사, 회절의 세 스테이지로 나뉘고 빛의 경로를 실제 식으로 계산합니다. 짙은 청록색 테이블 위에서 빛나는 빔과 소리, 진동 피드백이 있는 풀스크린 게임 화면입니다. 레이저 미로, 광학 퍼즐 장르입니다.">
+<meta name="claude:search" content="Snellbox는 광학 테이블 위에서 거울, 유리판, 프리즘, 회절격자를 옮기고 돌려 레이저를 검출기에 맞추는 물리 퍼즐 게임입니다. 반사, 굴절과 전반사, 회절, 간섭의 네 스테이지로 나뉘고 빛의 경로를 실제 식으로 계산합니다. 짙은 청록색 테이블 위에서 빛나는 빔과 생성형 배경 음악, 효과음, 진동 피드백이 있는 풀스크린 게임 화면입니다. 레이저 미로, 광학 퍼즐 장르입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -128,11 +128,12 @@ body.menu .top,body.menu .bot,body.menu .card,body.menu .lpm{visibility:hidden}
     <button class="ib" id="menu" type="button" aria-label="레벨 선택"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
     <div class="lv"><span class="code" id="code">1-1</span><div class="lvt"><b id="lvname">첫 반사</b><span id="goal"></span></div></div>
     <div class="pips" id="pips"></div>
+    <button class="ib" id="musicBtn" type="button" aria-label="배경 음악" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path id="noteX" d="M3 3l18 18"/></svg></button>
     <button class="ib" id="muteBtn" type="button" aria-label="소리"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path id="xmark" d="M16 9l6 6M22 9l-6 6"/></svg></button>
     <button class="ib" id="cbBtn" type="button" aria-label="색약 모드" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
   <div class="mid" id="mid">
-    <canvas id="cv" tabindex="0" aria-label="광학 테이블. 부품을 끌어 옮기고, 노란 손잡이를 끌어 돌립니다."></canvas>
+    <canvas id="cv" tabindex="0" aria-label="광학 테이블. 부품을 끌어 옮기고, 둘레 링을 끌어 돌립니다."></canvas>
     <div class="card" id="card"></div>
     <div class="hint" id="hint" hidden></div>
     <div class="lpm" id="lpm" role="group" aria-label="격자상수" hidden></div>
@@ -159,7 +160,7 @@ body.menu .top,body.menu .bot,body.menu .card,body.menu .lpm{visibility:hidden}
   <p>거울과 유리와 격자로 빛의 길을 여는 광학 퍼즐</p>
   <button class="big" id="play" type="button">시작</button>
   <button class="ghost" id="toSelect" type="button">레벨 선택</button>
-  <div class="foot">반사 · 굴절 · 회절을 실제 식으로 계산합니다. 소리가 나옵니다.</div>
+  <div class="foot">반사 · 굴절 · 회절 · 간섭을 실제 식으로 계산한다</div>
 </section>
 
 <section class="screen off" id="select">

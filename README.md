@@ -11,7 +11,8 @@ and, in the last stage, interference of light as a wave.
 
 Open `index.html` in a browser. The game is four static files with no build step and no dependencies;
 it works from the file system, from any static web server, and on phones (the board turns to fit a
-portrait screen).
+portrait screen). Music and sound effects are generated in the browser with Web Audio; the note button
+turns the music off and the speaker button all sound.
 
 To serve it on your network, for example to try it on a phone:
 

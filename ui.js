@@ -40,24 +40,24 @@
   const beam = (pts, c, o = 1) => `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="7" stroke-opacity="${0.18 * o}" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" stroke-opacity="${o}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const laser = (x, y) => `<rect x="${x - 14}" y="${y - 6}" width="18" height="12" rx="3" fill="#e6ecee"/>`;
   const INTRO = {
-    mirror: { name: '평면거울', text: '빛을 들어온 각도 그대로 튕겨 냅니다. 앞뒤 면과 옆면이 모두 반사합니다.', how: '노란 손잡이를 끌어 돌립니다. 15°마다 살짝 걸립니다.',
+    mirror: { name: '평면거울', text: '들어온 각도 그대로 튕겨 낸다. 앞뒤와 옆면 모두.', how: '둘레 링을 끌어 돌린다. 15°마다 살짝 걸린다.',
       svg: `${laser(14, 62)}${beam('8,62 80,62 80,10', R)}<line x1="66" y1="76" x2="94" y2="48" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M96 60a16 16 0 0 0-10-14" stroke="#ffd400" stroke-width="2" fill="none"/>` },
-    forbid: { name: '경보 센서', text: '빛이 닿으면 경보가 울리고, 울리는 동안은 레벨을 깰 수 없습니다.', how: '빛이 센서에 닿기 전에 가로채세요.',
+    forbid: { name: '경보 센서', text: '빛이 닿으면 경보. 울리는 동안은 클리어 불가.', how: '닿기 전에 가로채라.',
       svg: `${laser(14, 45)}${beam('8,45 118,45', R)}<circle cx="132" cy="45" r="16" fill="#ffd400"/><circle cx="132" cy="45" r="10" fill="#ff3b2f"/><path d="M127 40l10 10M137 40l-10 10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>` },
-    splitter: { name: '빔 분할기', text: '빛의 절반은 반사하고 절반은 그대로 통과시킵니다. 빛 한 줄기로 두 곳을 켤 수 있습니다.', how: '거울처럼 돌려서 반사되는 쪽을 정하세요.',
+    splitter: { name: '빔 분할기', text: '반은 반사, 반은 통과. 한 줄기로 두 곳을 켠다.', how: '돌려서 반사되는 쪽을 정한다.',
       svg: `${laser(14, 50)}${beam('8,50 80,50 152,50', G, 0.7)}${beam('80,50 80,6', G, 0.7)}<line x1="66" y1="64" x2="94" y2="36" stroke="#96e6ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="5 3"/>` },
-    block: { name: '유리판', text: '유리를 비스듬히 지나간 빛은 방향은 그대로이고 옆으로만 밀립니다. 많이 기울일수록 많이 밀립니다.', how: '돌리기만 할 수 있습니다.',
+    block: { name: '유리판', text: '비스듬히 지난 빛은 방향 그대로, 옆으로만 밀린다. 많이 기울일수록 많이.', how: '돌리기만 된다.',
       svg: `${laser(14, 34)}<polygon points="56,18 78,10 104,72 82,80" fill="rgba(190,220,255,.3)" stroke="#cfe6ff" stroke-width="2"/>${beam('8,34 62,34 98,56 152,56', R)}` },
-    rt: { name: '직각 프리즘', text: '유리 안에서 임계각보다 비스듬히 부딪힌 빛은 밖으로 못 나가고 전부 반사됩니다(전반사). 거울 대신 쓸 수 있습니다.', how: '빗면이 빛을 45°로 받게 돌리세요.',
+    rt: { name: '직각 프리즘', text: '임계각보다 비스듬히 닿은 빛은 못 나가고 전부 반사된다(전반사). 거울 대신.', how: '빗면이 빛을 45°로 받게.',
       svg: `${laser(14, 62)}<polygon points="56,40 56,84 100,40" fill="rgba(180,250,240,.3)" stroke="#bff8ee" stroke-width="2"/>${beam('8,62 78,62 78,6', G)}` },
-    prism: { name: '분산 프리즘', text: '유리의 굴절률은 색마다 달라서 보라가 빨강보다 더 많이 꺾입니다. 백색광이 무지개로 갈라집니다.', how: '돌려서 갈라진 색의 방향을 조절하세요.',
+    prism: { name: '분산 프리즘', text: '굴절률이 색마다 달라 보라가 더 꺾인다. 백색광이 무지개로.', how: '돌려서 색이 나가는 방향을 맞춘다.',
       svg: `${laser(14, 58)}${beam('8,58 58,50', '#fff')}<polygon points="76,8 106,74 46,74" fill="rgba(190,220,255,.3)" stroke="#cfe6ff" stroke-width="2"/>${beam('58,50 92,48 154,54', R)}${beam('58,50 92,50 154,68', G)}${beam('58,50 92,52 154,84', V)}` },
-    grating: { name: '회절격자', text: '아주 촘촘한 줄무늬가 빛을 여러 갈래(차수)로 나눕니다. 0차는 그대로 가고, ±1차는 d sin θ = λ 만큼 꺾입니다.', how: '격자를 빔에 수직으로 세우면 ±1차가 대칭으로 벌어집니다.',
+    grating: { name: '회절격자', text: '촘촘한 줄무늬가 빛을 여러 차수로 가른다. 0차는 직진, ±1차는 d sin θ = λ.', how: '빔에 수직이면 ±1차가 대칭으로 벌어진다.',
       svg: `${laser(14, 45)}${beam('8,45 60,45 154,45', G)}${beam('60,45 154,80', G, 0.6)}${beam('60,45 154,10', G, 0.6)}<line x1="60" y1="16" x2="60" y2="74" stroke="url(#rb)" stroke-width="6"/><defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d6d"/><stop offset=".5" stop-color="#3dffa0"/><stop offset="1" stop-color="#b04dff"/></linearGradient></defs>` },
-    wave: { name: '빛은 파동', text: '같은 레이저의 빛이 두 길로 갈라졌다 다시 만나면, 마루와 마루가 겹치면 밝아지고 마루와 골이 겹치면 사라집니다. 빔 위의 가로 눈금이 마루입니다.', how: '실제 파장은 1 mm의 1/1500쯤이라, 게임에서는 약 7만 7천 배 키워 보여 줍니다. 구멍 한 칸은 빨강 마루 간격의 1/4입니다.',
+    wave: { name: '빛은 파동', text: '같은 레이저의 빛이 갈라졌다 다시 만나면, 마루끼리 겹치면 밝고 마루와 골이 겹치면 사라진다. 빔 위의 눈금이 마루.', how: '실제 파장은 1 mm의 1/1500쯤. 화면에선 약 7만 7천 배로 키웠다. 구멍 한 칸 = 빨강 마루 간격의 1/4.',
       svg: `${[0, 1].map(j => { const y = 24 + j * 44, sh = j ? Math.PI : 0, w = (o, a) => Array.from({ length: 41 }, (_, i) => `${8 + i * 2.2},${y + a * Math.sin(i * 0.55 + o)}`).join(' ');
         return beam(w(0, 7), R, 0.55) + beam(w(sh, 7), R, 0.55) + `<text x="104" y="${y + 4}" fill="#fff4d6" font-size="11" font-weight="700">=</text>` + (j ? beam(`116,${y} 154,${y}`, R, 0.15) : beam(Array.from({ length: 18 }, (_, i) => `${116 + i * 2.2},${y + 13 * Math.sin(i * 0.55)}`).join(' '), R)); }).join('')}` },
-    lpm: { name: '격자상수', text: '1 mm 안의 줄 수를 바꿀 수 있습니다. 줄이 촘촘할수록(d가 작을수록) 빛이 크게 꺾입니다.', how: '보드 아래 버튼에서 줄 수를 고르세요. 버튼마다 1차 회절각이 적혀 있습니다.',
+    lpm: { name: '격자상수', text: '1 mm당 줄 수를 바꾼다. 촘촘할수록(d가 작을수록) 크게 꺾인다.', how: '보드 아래 버튼. 버튼마다 1차 회절각이 적혀 있다.',
       svg: `${beam('6,45 24,45 76,45', G)}${beam('24,45 76,56', G, 0.6)}${beam('24,45 76,34', G, 0.6)}<g stroke="#cfd8da" stroke-width="1.4">${[30, 38, 46, 54, 62].map(y => `<line x1="20" x2="28" y1="${y - 4}" y2="${y - 4}"/>`).join('')}</g>${beam('84,45 102,45 156,45', G)}${beam('102,45 156,86', G, 0.6)}${beam('102,45 156,4', G, 0.6)}<g stroke="#cfd8da" stroke-width="1.2">${Array.from({ length: 13 }, (_, i) => `<line x1="98" x2="106" y1="${22 + i * 4}" y2="${22 + i * 4}"/>`).join('')}</g>` },
   };
   const unlocked = i => openAll || i === 0 || done.has(LEVELS[i - 1].id) || done.has(LEVELS[i].id);
@@ -101,8 +101,92 @@
     deny: () => tone(140, { dur: 0.08, type: 'square', vol: 0.03 }),
   };
   const buzz = p => { if (!demo) try { navigator.vibrate?.(p); } catch {} };
-  addEventListener('pointerdown', audio, true);
-  addEventListener('keydown', audio, true);
+
+  // Generated rather than recorded, so the game ships without audio files or licences.
+  const music = (() => {
+    const BPM = 76, EIGHTH = 60 / BPM / 2;
+    const midi = n => 440 * 2 ** ((n - 69) / 12);
+    const SONGS = {
+      title: { root: 62, chords: [[0, 4, 7, 11], [-3, 2, 5, 9], [-5, 2, 4, 7], [-3, 0, 4, 7]], scale: [0, 2, 4, 7, 9, 11], arp: [0, 1, 2, 3, 2, 1, 3, 2], dens: 1 },
+      s0: { root: 62, chords: [[0, 4, 7, 11], [5, 9, 12, 16], [-3, 0, 4, 7], [-5, -1, 2, 7]], scale: [0, 2, 4, 7, 9], dens: 0.32 },
+      s1: { root: 64, chords: [[0, 3, 7, 10], [-4, 0, 3, 7], [-7, -3, 0, 5], [-2, 2, 5, 9]], scale: [0, 3, 5, 7, 10], dens: 0.3 },
+      s2: { root: 61, chords: [[0, 4, 7, 11], [2, 6, 9, 13], [-3, 1, 4, 8], [-1, 2, 6, 9]], scale: [0, 2, 4, 6, 7, 11], dens: 0.36 },
+      s3: { root: 60, chords: [[0, 4, 8, 14], [2, 6, 10, 14], [-2, 2, 6, 10], [0, 4, 7, 11]], scale: [0, 2, 4, 6, 8, 10], dens: 0.28 },
+    };
+    let on = store.get('snellbox.music', true), song = 'title', bus = null, wet = null, timer = 0, next = 0, step = 0, duck = 1;
+    const ready = () => on && !muted && ac && ac.state === 'running';
+    function graph() {
+      if (bus) return;
+      bus = ac.createGain(); bus.gain.value = 0;
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+      const d = ac.createDelay(1); d.delayTime.value = EIGHTH * 3;
+      const fb = ac.createGain(); fb.gain.value = 0.38;
+      wet = ac.createGain(); wet.gain.value = 0.3;
+      bus.connect(lp).connect(ac.destination);
+      lp.connect(d).connect(fb).connect(d);
+      d.connect(wet).connect(ac.destination);
+    }
+    function voice(f, t, dur, { type = 'sine', vol = 0.05, atk = 0.01, det = 0 } = {}) {
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      g.connect(bus);
+      for (const c of det ? [-det, det] : [0]) {
+        const o = ac.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = c;
+        o.connect(g); o.start(t); o.stop(t + dur + 0.05);
+      }
+    }
+    function schedule() {
+      if (!ready()) return;
+      const S = SONGS[song];
+      while (next < ac.currentTime + 0.25) {
+        const bar = Math.floor(step / 8) % S.chords.length, ch = S.chords[bar], k = step % 8;
+        if (k === 0) {
+          for (const n of ch) voice(midi(S.root - 12 + n), next, EIGHTH * 8.6, { type: 'triangle', vol: 0.016 * duck, atk: 0.9, det: 7 });
+          voice(midi(S.root - 24 + ch[0]), next, EIGHTH * 7, { vol: 0.05 * duck, atk: 0.05 });
+        }
+        if (S.arp) {
+          const n = ch[S.arp[k]] + 12;
+          voice(midi(S.root + n), next, EIGHTH * 1.6, { type: 'triangle', vol: 0.03 * duck });
+        } else if (Math.random() < S.dens) {
+          const n = S.scale[Math.floor(Math.random() * S.scale.length)] + (Math.random() < 0.35 ? 12 : 0);
+          voice(midi(S.root + n), next, EIGHTH * 3, { vol: 0.035 * duck, atk: 0.004 });
+        }
+        next += EIGHTH; step++;
+      }
+    }
+    function fade(to, sec) {
+      const t = ac.currentTime;
+      bus.gain.cancelScheduledValues(t);
+      bus.gain.setValueAtTime(bus.gain.value, t);
+      bus.gain.linearRampToValueAtTime(to, t + sec);
+    }
+    function sync() {
+      if (!ac || ac.state !== 'running') return;
+      graph();
+      if (ready()) {
+        if (!timer) { next = ac.currentTime + 0.1; timer = setInterval(schedule, 100); }
+        fade(1, 1.5);
+      } else if (timer) {
+        fade(0, 0.4); clearInterval(timer); timer = 0;
+      }
+    }
+    return {
+      sync,
+      get on() { return on; },
+      toggle() { on = !on; store.set('snellbox.music', on); sync(); },
+      play(name) {
+        if (name === song) return;
+        song = name; step = 0;
+        if (bus && ac) { fade(0, 0.3); setTimeout(() => { next = ac.currentTime + 0.1; if (ready()) fade(1, 1.8); }, 320); }
+      },
+      duck(sec) { duck = 0.35; setTimeout(() => { duck = 1; }, sec * 1000); },
+    };
+  })();
+  const unlock = () => { audio(); setTimeout(music.sync, 0); };
+  addEventListener('pointerdown', unlock, true);
+  addEventListener('keydown', unlock, true);
 
   const fx = { t: 0, flow: 0, introT: 0, hit: 0, shake: 0, flash: 0, flashCol: '#fff', charge: [], full: [], warm: [], wasBurnt: [], won: false, parts: [], rings: [] };
   const pose = p => ({ x: p.x, y: p.y, a: p.ta ?? p.a, lpm: p.lpm });
@@ -122,6 +206,7 @@
     sel = asDemo ? -1 : pieces.findIndex(p => p.move || p.rot || p.choices);
     undo = []; ops = 0; lastTag = ''; showHint = false;
     $('introWrap').hidden = true;
+    if (screen === 'game' && !asDemo) music.play(`s${LEVELS[i].stage}`);
     Object.assign(fx, { introT: 0, hit: 0, shake: 0, flash: 0, charge: L.targets.map(() => 0), full: L.targets.map(() => false), warm: L.targets.map(() => 0), wasBurnt: [], won: false, parts: [], rings: [] });
     lift = pieces.map(() => 0);
     $('win').classList.remove('on', 'mini');
@@ -248,7 +333,7 @@
       if (e.kind === 'tir') lines.push(`<p>${c} 전반사 ${f(e.inc)} > 임계 ${f(e.crit)}</p>`);
       if (e.kind === 'diffract') lines.push(`<p>${c} ${e.orders.filter(o => Math.abs(o.m) === 1).map(o => `m=${o.m > 0 ? '+' : '−'}1 ${f(o.th)}`).join(' · ')}</p>`);
     }
-    if (!ev.length) lines.push('<p class="k">아직 빛이 닿지 않습니다</p>');
+    if (!ev.length) lines.push('<p class="k">빛이 아직 안 닿음</p>');
     card.innerHTML = lines.join('');
   }
 
@@ -274,7 +359,7 @@
   function showWin() {
     const L = LEVELS[lvl];
     const nx = LEVELS[lvl + 1];
-    $('wnext').textContent = nx ? `다음 ${nx.code} ${nx.name}${nx.intro ? ` · 새 부품 ${INTRO[nx.intro].name}` : ''}` : '모든 레벨을 깼습니다';
+    $('wnext').textContent = nx ? `다음 ${nx.code} ${nx.name}${nx.intro ? ` · 새 부품 ${INTRO[nx.intro].name}` : ''}` : '전부 클리어';
     const stageDone = LEVELS.filter(l => l.stage === L.stage).every(l => done.has(l.id));
     const all = LEVELS.every(l => done.has(l.id));
     $('winsmall').textContent = all ? 'ALL CLEAR' : stageDone ? `STAGE ${L.stage + 1} CLEAR` : 'CLEAR';
@@ -321,7 +406,7 @@
     const all = !demo && result.solved && fx.full.every(Boolean);
     if (all && !fx.won) {
       fx.won = true; fx.hit = reduce ? 0 : 0.14; fx.flash = 1; fx.flashCol = '#ffffff';
-      sfx.win(); buzz([20, 40, 30]);
+      sfx.win(); music.duck(3); buzz([20, 40, 30]);
       L.targets.forEach(tg => { const c = col(tg.lam) ?? '#fff'; burst(tg.x, tg.y, c, 36); ring(tg.x, tg.y, c, true); });
       showWin();
     } else if (!all && fx.won) {
@@ -494,7 +579,8 @@
 
   const radius = p => p.type === 'mirror' || p.type === 'grating' || p.type === 'splitter' ? p.len / 2 : p.type === 'block' ? Math.hypot(p.w, p.h) / 2 : p.size * 0.72;
   const ringIn = p => radius(p) + 10, ringOut = p => radius(p) + 10 + Math.max(30, tol() * 2);
-  const knob = p => { const r = (ringIn(p) + ringOut(p)) / 2, t = rad(p.a - 90); return [p.x + r * Math.cos(t), p.y + r * Math.sin(t)]; };
+  const ringR = p => (ringIn(p) + ringOut(p)) / 2;
+  const knob = p => { const r = ringR(p), t = rad(p.a - 90); return [p.x + r * Math.cos(t), p.y + r * Math.sin(t)]; };
   const onRing = (p, x, y) => { const d = Math.hypot(x - p.x, y - p.y); return d >= ringIn(p) - 4 && d <= ringOut(p) + 4; };
   const startRot = (i, x, y, e) => {
     const p = pieces[i];
@@ -510,16 +596,15 @@
     if (!p.rot) { ctx.beginPath(); ctx.arc(p.x, p.y, radius(p) + 12, 0, 7); ctx.stroke(); }
     ctx.setLineDash([]);
     if (p.rot) {
-      const ri = ringIn(p), ro = ringOut(p), act = drag?.mode === 'rot' && pieces[drag.i] === p;
-      ctx.fillStyle = `rgba(255,212,0,${act ? 0.16 : 0.08})`;
-      ctx.beginPath(); ctx.arc(p.x, p.y, ro, 0, 7); ctx.arc(p.x, p.y, ri, 0, 7, true); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,212,0,.55)'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(p.x, p.y, ri, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(p.x, p.y, ro, 0, 7); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,212,0,.35)'; ctx.beginPath();
-      for (let k = 0; k < 24; k++) { const t = k * Math.PI / 12, l = k % 6 ? 5 : 10; ctx.moveTo(p.x + Math.cos(t) * ro, p.y + Math.sin(t) * ro); ctx.lineTo(p.x + Math.cos(t) * (ro - l), p.y + Math.sin(t) * (ro - l)); }
+      const rr = ringR(p), act = drag?.mode === 'rot' && pieces[drag.i] === p, ta = rad(p.a - 90);
+      ctx.strokeStyle = `rgba(255,212,0,${act ? 0.6 : 0.35})`; ctx.lineWidth = act ? 4 : 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, 7); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,212,0,.5)'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let k = 0; k < 24; k++) { const t = k * Math.PI / 12, l = k % 6 ? 4 : 8; ctx.moveTo(p.x + Math.cos(t) * (rr + 2), p.y + Math.sin(t) * (rr + 2)); ctx.lineTo(p.x + Math.cos(t) * (rr + 2 + l), p.y + Math.sin(t) * (rr + 2 + l)); }
       ctx.stroke();
+      ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(p.x, p.y, rr, ta - 0.35, ta + 0.35); ctx.stroke();
       const [kx, ky] = knob(p);
-      ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(kx, ky); ctx.stroke();
       ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(kx + 2, ky + 3, 13, 0, 7); ctx.fill();
       ctx.fillStyle = '#ffd400'; ctx.beginPath(); ctx.arc(kx, ky, 13, 0, 7); ctx.fill();
       ctx.strokeStyle = '#141200'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
@@ -782,6 +867,7 @@
     if (name !== 'game') $('win').classList.remove('on', 'mini');
     if (name === 'select') renderSelect();
     if (name === 'game') cv.focus({ preventScroll: true });
+    music.play(name === 'game' ? `s${LEVELS[lvl].stage}` : 'title');
     update();
   }
   function renderSelect() {
@@ -858,10 +944,13 @@
     $('muteBtn').setAttribute('aria-pressed', String(!muted));
     $('wave').style.display = muted ? 'none' : '';
     $('xmark').style.display = muted ? '' : 'none';
+    $('musicBtn').setAttribute('aria-pressed', String(music.on));
+    $('noteX').style.display = music.on ? 'none' : '';
   };
   $('cbBtn').addEventListener('click', () => { cb = !cb; store.set('snellbox.cb', cb); syncToggles(); sfx.ui(); update(); });
   $('infoBtn').addEventListener('click', () => { info = !info; store.set('snellbox.info', info); syncToggles(); sfx.ui(); update(); });
-  $('muteBtn').addEventListener('click', () => { muted = !muted; store.set('snellbox.mute', muted); syncToggles(); audio(); sfx.ui(); });
+  $('muteBtn').addEventListener('click', () => { muted = !muted; store.set('snellbox.mute', muted); syncToggles(); audio(); music.sync(); sfx.ui(); });
+  $('musicBtn').addEventListener('click', () => { audio(); music.toggle(); syncToggles(); sfx.ui(); });
   syncToggles();
 
   function demoTitle() {
