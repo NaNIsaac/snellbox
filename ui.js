@@ -7,7 +7,18 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const GRID = 12.5;
 
-  const PAL = { 650: ['#ff4a3d', '#e69f00'], 532: ['#4dff6e', '#56b4e9'], 405: ['#a35cff', '#cc79a7'] };
+  const PAL = { 650: ['#ff4a3d', '#d55e00'], 532: ['#4dff6e', '#56b4e9'], 405: ['#a35cff', '#cc79a7'] };
+  // Colour alone fails for red-green colour blindness, so every wavelength also has a shape.
+  const SHAPE = { 650: 'M0-1a1 1 0 1 0 .001 0Z', 532: 'M0-1.15 1.05 .7H-1.05Z', 405: 'M0-1.2 1.1 0 0 1.2-1.1 0Z' };
+  const glyphPath = (lam, r) => { const p = new Path2D(); p.addPath(new Path2D(SHAPE[lam]), new DOMMatrix([r, 0, 0, r, 0, 0])); return p; };
+  function glyph(lam, x, y, r, fill, stroke) {
+    if (!SHAPE[lam]) return;
+    ctx.save(); ctx.translate(x, y); if (port) ctx.rotate(Math.PI / 2);
+    const p = glyphPath(lam, r);
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke(p); }
+    ctx.fillStyle = fill; ctx.fill(p); ctx.restore();
+  }
+  const glyphSvg = (lam, c) => SHAPE[lam] ? `<svg viewBox="-1.4 -1.4 2.8 2.8" width="12" height="12"><path d="${SHAPE[lam]}" fill="${c}"/></svg>` : '';
   const DASH = { 650: [], 532: [16, 7], 405: [2, 7] };
   const LAMNAMES = [{ 650: '빨강 650 nm', 532: '초록 532 nm', 405: '보라 405 nm' }, { 650: '650 nm 실선', 532: '532 nm 긴 점선', 405: '405 nm 짧은 점선' }];
   const NAME = { splitter: '빔 분할기', mirror: '평면거울', grating: '회절격자', block: '유리판', rt: '직각 프리즘', prism: '분산 프리즘' };
@@ -312,7 +323,7 @@
     const L = LEVELS[lvl];
     $('pips').innerHTML = L.targets.map((t, i) => {
       const c = col(t.lam) ?? '#ffffff', on = fx.full[i];
-      return `<span class="pip${on ? ' on' : ''}" title="${lamName(t.lam) ?? '아무 색'} ${on ? '켜짐' : '꺼짐'}" style="border-color:${c};background:${on ? c : 'transparent'}"></span>`;
+      return `<span class="pip${on ? ' on' : ''}" title="${lamName(t.lam) ?? '아무 색'} ${on ? '켜짐' : '꺼짐'}" style="border-color:${c};background:${on ? c : 'transparent'}">${glyphSvg(t.lam, on ? '#0b1d20' : c)}</span>`;
     }).join('') + (L.forbid ?? []).map((_, i) =>
       `<span class="pip al" title="경보 센서 ${result?.burnt[i] ? '울림' : '조용함'}" style="border-color:#ff5a4a;background:${result?.burnt[i] ? '#ff5a4a' : 'transparent'}"></span>`).join('');
   }
@@ -469,8 +480,11 @@
     const g = ctx.createLinearGradient(0, -14, 0, 14);
     g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#dfe6e8'); g.addColorStop(1, '#a9b6b9');
     ctx.fillStyle = g; rrect(ctx, -42, -14, 70, 28, 7); ctx.fill();
-    ctx.fillStyle = '#ffd400'; rrect(ctx, -30, -9, 20, 18, 3); ctx.fill();
-    ctx.fillStyle = '#141200'; ctx.beginPath(); ctx.moveTo(-20, -5); ctx.lineTo(-14.5, 5); ctx.lineTo(-25.5, 5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#16292c'; rrect(ctx, -36, -10, 54, 20, 5); ctx.fill();
+    ctx.restore();
+    const c = Math.cos(rad(l.a)), sn = Math.sin(rad(l.a)), n = l.lam.length;
+    l.lam.forEach((lam, k) => { const u = -9 + (k - (n - 1) / 2) * 17; glyph(lam, l.x + u * c, l.y + u * sn, n > 2 ? 5.5 : 6.5, col(lam)); });
+    ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(rad(l.a));
     ctx.fillStyle = '#1a2b2e'; rrect(ctx, 22, -10, 10, 20, 3); ctx.fill();
     const lc = l.lam.length > 1 ? '#ffffff' : col(l.lam[0]);
     ctx.fillStyle = lc; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(31, 0, 8, 0, 7); ctx.fill();
@@ -490,12 +504,10 @@
     b.addColorStop(0, '#ffffff'); b.addColorStop(1, '#a9b6b9');
     ctx.fillStyle = b; ctx.beginPath(); ctx.arc(t.x, t.y, 23, 0, 7); ctx.fill();
     ctx.fillStyle = on ? tc : '#0b1d20'; ctx.beginPath(); ctx.arc(t.x, t.y, 15, 0, 7); ctx.fill();
-    ctx.strokeStyle = tc; ctx.lineWidth = 3.5; ctx.setLineDash(cb ? DASH[t.lam] ?? [] : []);
+    ctx.strokeStyle = tc; ctx.lineWidth = 3.5; ctx.setLineDash(DASH[t.lam] ?? []);
     ctx.beginPath(); ctx.arc(t.x, t.y, 18.5, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    if (cb && t.lam) {
-      ctx.fillStyle = on ? '#000' : tc; ctx.font = '700 11px "Noto Sans KR", sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.save(); ctx.translate(t.x, t.y); if (port) ctx.rotate(Math.PI / 2); ctx.fillText(String(t.lam), 0, 0.5); ctx.restore();
+    if (t.lam) {
+      glyph(t.lam, t.x, t.y, 7.5, on ? '#0b1d20' : tc);
     } else if (!on) {
       ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(t.x - 4, t.y - 5, 4.5, 0, 7); ctx.fill();
     } else {
@@ -646,7 +658,7 @@
       ctx.strokeStyle = col(b.lam);
       ctx.globalAlpha = 0.1 * k; ctx.lineWidth = 16; line(b);
       ctx.globalAlpha = 0.28 * k; ctx.lineWidth = 6; line(b);
-      if (cb) ctx.setLineDash(DASH[b.lam]);
+      ctx.setLineDash(DASH[b.lam] ?? []);
       ctx.globalAlpha = Math.min(1, 0.3 + b.I) * on; ctx.lineWidth = (cb ? 2.2 : 1.4) + 2 * Math.sqrt(b.I); line(b);
       ctx.setLineDash([]);
       if (b.I > 0.3 && !cb) { ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.55 * b.I * on; ctx.lineWidth = 1; line(b); }
