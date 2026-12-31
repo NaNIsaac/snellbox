@@ -12,7 +12,7 @@ vm.runInThisContext(
 
 const GRID = 12.5;
 const snap = v => Math.round(v / GRID) * GRID;
-const pose = (L, at) => L.pieces.map(p => (at === 'sol' ? { ...p, ...p.sol } : { ...p }));
+const pose = (L, at) => L.pieces.map(p => (at === 'sol' ? { ...p, ...p.sol } : { ...p, off: !!p.tray }));
 const snapped = L => L.pieces.map(p => ({ ...p, ...p.sol, ...(p.move ? { x: snap(p.sol.x), y: snap(p.sol.y) } : {}) }));
 
 const ids = new Set();

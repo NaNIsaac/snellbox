@@ -1,7 +1,7 @@
 # Snellbox
 
-An optics puzzle game for the browser. Move and turn mirrors, prisms, gratings and beam splitters on an
-optical table until every detector lights up. The beams follow real optics: the law of reflection,
+An optics puzzle game for the browser. Place, move and turn mirrors, prisms, gratings, beam splitters and
+colour filters on an optical table until every detector lights up. The beams follow real optics: the law of reflection,
 Snell's law with total internal reflection, dispersion from the Cauchy equation, the grating equation,
 and, in the last stage, interference of light as a wave.
 
@@ -35,18 +35,20 @@ node tools/check-levels.js
 
 | Stage | Physics | New pieces |
 |---|---|---|
-| 1 Reflection | θr = θi | flat mirror, alarm sensor, beam splitter |
-| 2 Refraction | n1 sin θ1 = n2 sin θ2 | glass plate, right-angle prism (total internal reflection), dispersing prism |
+| 1 Reflection | θr = θi | flat mirror, alarm sensor, piece tray, beam splitter, gate, relay laser |
+| 2 Refraction | n1 sin θ1 = n2 sin θ2 | glass plate, right-angle prism (total internal reflection), dispersing prism, colour filter |
 | 3 Diffraction | d (sin θm − sin θi) = mλ | grating, selectable lines per millimetre |
 | 4 Interference | I = I1 + I2 + 2√(I1 I2) cos Δφ | phase, Michelson and Mach-Zehnder interferometers |
 
-Each new piece is introduced by a card, practised in a level built around it, and then combined with
+Pieces in the tray under the board are dragged onto it and dragged off the board to put them back. A gate
+opens and a relay laser switches on while the detector it is wired to is lit. Each new piece is introduced by a card, practised in a level built around it, and then combined with
 earlier pieces.
 
 ## Controls
 
 | Action | Mouse and keyboard | Touch |
 |---|---|---|
+| Place a piece | drag it from the tray | drag it from the tray |
 | Move a piece | drag it | drag it |
 | Turn a piece | drag anywhere on the ring around it; wheel (Shift finer, Alt coarser); `q` `e` by 1°, `Q` `E` by 0.1° | drag the ring; ±1° and ±0.1° buttons |
 | Fine move | arrow keys by one hole, Shift + arrows by 1 mm | |

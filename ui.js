@@ -21,7 +21,7 @@
   const glyphSvg = (lam, c) => SHAPE[lam] ? `<svg viewBox="-1.4 -1.4 2.8 2.8" width="12" height="12"><path d="${SHAPE[lam]}" fill="${c}"/></svg>` : '';
   const DASH = { 650: [], 532: [16, 7], 405: [2, 7] };
   const LAMNAMES = [{ 650: '빨강 650 nm', 532: '초록 532 nm', 405: '보라 405 nm' }, { 650: '650 nm 실선', 532: '532 nm 긴 점선', 405: '405 nm 짧은 점선' }];
-  const NAME = { splitter: '빔 분할기', mirror: '평면거울', grating: '회절격자', block: '유리판', rt: '직각 프리즘', prism: '분산 프리즘' };
+  const NAME = { filter: '색 필터', splitter: '빔 분할기', mirror: '평면거울', grating: '회절격자', block: '유리판', rt: '직각 프리즘', prism: '분산 프리즘' };
   const STAGE_UI = [
     { eq: 'θ<sub>r</sub> = θ<sub>i</sub>', band: 'linear-gradient(90deg,#9aa6b0,#ffffff,#9aa6b0)' },
     { eq: 'n<sub>1</sub> sin θ<sub>1</sub> = n<sub>2</sub> sin θ<sub>2</sub>', band: 'linear-gradient(90deg,#6fd9f5,#d8f7ff,#6fd9f5)' },
@@ -68,6 +68,14 @@
     wave: { name: '빛은 파동', text: '같은 레이저의 빛이 갈라졌다 다시 만나면, 마루끼리 겹치면 밝고 마루와 골이 겹치면 사라진다. 빔 위의 눈금이 마루.', how: '실제 파장은 1 mm의 1/1500쯤. 화면에선 약 7만 7천 배로 키웠다. 구멍 한 칸 = 빨강 마루 간격의 1/4.',
       svg: `${[0, 1].map(j => { const y = 24 + j * 44, sh = j ? Math.PI : 0, w = (o, a) => Array.from({ length: 41 }, (_, i) => `${8 + i * 2.2},${y + a * Math.sin(i * 0.55 + o)}`).join(' ');
         return beam(w(0, 7), R, 0.55) + beam(w(sh, 7), R, 0.55) + `<text x="104" y="${y + 4}" fill="#fff4d6" font-size="11" font-weight="700">=</text>` + (j ? beam(`116,${y} 154,${y}`, R, 0.15) : beam(Array.from({ length: 18 }, (_, i) => `${116 + i * 2.2},${y + 13 * Math.sin(i * 0.55)}`).join(' '), R)); }).join('')}` },
+    tray: { name: '트레이', text: '아래 트레이의 부품은 끌어서 보드에 놓는다. 보드 밖으로 끌어내면 트레이로 돌아간다.', how: '숫자는 남은 개수. 어디에 무엇을 놓을지가 퍼즐이다.',
+      svg: `${laser(14, 30)}${beam('8,30 110,30 110,86', R)}<line x1="96" y1="16" x2="124" y2="44" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="18" y="56" width="40" height="30" rx="7" fill="#14353a" stroke="#ffd400" stroke-width="2"/><line x1="28" y1="78" x2="48" y2="62" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M60 70q20-10 34-30" stroke="#ffd400" stroke-width="2" fill="none" stroke-dasharray="3 4"/>` },
+    gate: { name: '문', text: '줄무늬 문은 점선으로 이어진 검출기가 켜지면 열린다. 검출기가 꺼지면 다시 닫힌다.', how: '먼저 열쇠가 되는 검출기부터.',
+      svg: `<circle cx="30" cy="22" r="11" fill="#4dff6e"/><path d="M30 33Q60 70 100 60" stroke="#ffd400" stroke-width="2" fill="none" stroke-dasharray="2 6"/><rect x="100" y="24" width="16" height="60" rx="3" fill="#2a2410" stroke="#ffd400" stroke-width="2" stroke-dasharray="5 4"/>${beam('8,54 154,54', G)}` },
+    relay: { name: '릴레이', text: '흐린 레이저는 점선으로 이어진 검출기가 켜져야 빛을 낸다. 한 빛이 다음 빛을 깨운다.', how: '꺼진 레이저의 빛길도 미리 생각해 두자.',
+      svg: `${laser(18, 24)}${beam('12,24 60,24', R)}<circle cx="68" cy="24" r="9" fill="#ff4a3d"/><path d="M68 33Q60 60 30 66" stroke="#ffd400" stroke-width="2" fill="none" stroke-dasharray="2 6"/>${laser(28, 66)}${beam('22,66 154,66', G)}` },
+    filter: { name: '색 필터', text: '제 색만 통과시키고 나머지는 흡수한다. 필터의 모양이 통과하는 색이다.', how: '빔을 가로지르게 세우기만 하면 된다.',
+      svg: `${laser(14, 45)}${beam('8,45 76,45', '#fff')}<line x1="80" y1="22" x2="80" y2="68" stroke="${R}" stroke-width="7" stroke-linecap="round" opacity=".8"/>${beam('84,45 154,45', R)}` },
     lpm: { name: '격자상수', text: '1 mm당 줄 수를 바꾼다. 촘촘할수록(d가 작을수록) 크게 꺾인다.', how: '보드 아래 버튼. 버튼마다 1차 회절각이 적혀 있다.',
       svg: `${beam('6,45 24,45 76,45', G)}${beam('24,45 76,56', G, 0.6)}${beam('24,45 76,34', G, 0.6)}<g stroke="#cfd8da" stroke-width="1.4">${[30, 38, 46, 54, 62].map(y => `<line x1="20" x2="28" y1="${y - 4}" y2="${y - 4}"/>`).join('')}</g>${beam('84,45 102,45 156,45', G)}${beam('102,45 156,86', G, 0.6)}${beam('102,45 156,4', G, 0.6)}<g stroke="#cfd8da" stroke-width="1.2">${Array.from({ length: 13 }, (_, i) => `<line x1="98" x2="106" y1="${22 + i * 4}" y2="${22 + i * 4}"/>`).join('')}</g>` },
   };
@@ -110,6 +118,7 @@
     alarm: () => { tone(240, { dur: 0.22, type: 'sawtooth', vol: 0.045, to: 170 }); tone(254, { dur: 0.22, type: 'sawtooth', vol: 0.035, to: 180 }); },
     ui: () => tone(760, { dur: 0.03, type: 'triangle', vol: 0.03 }),
     deny: () => tone(140, { dur: 0.08, type: 'square', vol: 0.03 }),
+    gate: () => { tone(300, { dur: 0.25, type: 'sawtooth', vol: 0.025, to: 600 }); tone(900, { dur: 0.12, type: 'triangle', vol: 0.04, at: 0.2 }); },
   };
   const buzz = p => { if (!demo) try { navigator.vibrate?.(p); } catch {} };
 
@@ -204,9 +213,9 @@
   addEventListener('pointerdown', unlock, true);
   addEventListener('keydown', unlock, true);
 
-  const fx = { t: 0, flow: 0, introT: 0, hit: 0, shake: 0, flash: 0, flashCol: '#fff', charge: [], full: [], warm: [], wasBurnt: [], won: false, parts: [], rings: [] };
-  const pose = p => ({ x: p.x, y: p.y, a: p.ta ?? p.a, lpm: p.lpm });
-  const freshPieces = L => L.pieces.map(p => ({ ...p, ta: p.a }));
+  const fx = { gate: new Map(), t: 0, flow: 0, introT: 0, hit: 0, shake: 0, flash: 0, flashCol: '#fff', charge: [], full: [], warm: [], wasBurnt: [], won: false, parts: [], rings: [] };
+  const pose = p => ({ x: p.x, y: p.y, a: p.ta ?? p.a, lpm: p.lpm, off: p.off });
+  const freshPieces = L => L.pieces.map(p => ({ ...p, ta: p.a, off: !!p.tray }));
   const settle = p => { p.ta = p.a; p.tick = Math.floor(p.a); };
   const angDiff = (a, b) => ((b - a + 540) % 360) - 180;
   const lams = () => [...new Set(LEVELS[lvl].lasers.flatMap(l => l.lam))];
@@ -216,11 +225,12 @@
     demo = asDemo;
     const L = LEVELS[i];
     pieces = freshPieces(L);
-    if (asDemo) pieces.forEach(p => Object.assign(p, p.sol));
+    if (asDemo) pieces.forEach(p => Object.assign(p, p.sol, { off: false }));
     else if (saved?.length === pieces.length) saved.forEach((s, j) => Object.assign(pieces[j], s));
     pieces.forEach(settle);
-    sel = asDemo ? -1 : pieces.findIndex(p => p.move || p.rot || p.choices);
+    sel = asDemo ? -1 : pieces.findIndex(p => !p.off && (p.move || p.rot || p.choices));
     undo = []; ops = 0; lastTag = ''; showHint = false;
+    fx.stageWasDone = LEVELS.filter(l => l.stage === L.stage).every(l => done.has(l.id));
     $('introWrap').hidden = true;
     if (screen === 'game' && !asDemo) music.play(`s${LEVELS[i].stage}`);
     Object.assign(fx, { introT: 0, hit: 0, shake: 0, flash: 0, charge: L.targets.map(() => 0), full: L.targets.map(() => false), warm: L.targets.map(() => 0), wasBurnt: [], won: false, parts: [], rings: [] });
@@ -283,8 +293,31 @@
     return Math.hypot(px - ax - t * dx, py - ay - t * dy);
   }
 
+  const trayKey = p => `${p.type}|${p.pass ?? ''}|${p.glass ?? ''}|${p.len ?? p.size ?? ''}`;
+  const TRAY_SVG = {
+    mirror: '<path d="M6 26 26 6" stroke="#e8eef0" stroke-width="5" stroke-linecap="round"/>',
+    splitter: '<path d="M6 26 26 6" stroke="#96e6ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 3"/>',
+    rt: '<path d="M7 25V7h0L25 25Z" fill="rgba(180,250,240,.35)" stroke="#bff8ee" stroke-width="2"/>',
+    prism: '<path d="M16 5 27 26H5Z" fill="rgba(190,220,255,.35)" stroke="#cfe6ff" stroke-width="2"/>',
+    block: '<rect x="11" y="5" width="10" height="22" rx="1" fill="rgba(190,220,255,.35)" stroke="#cfe6ff" stroke-width="2"/>',
+    grating: '<path d="M16 4v24" stroke="#b9a0ff" stroke-width="5"/>',
+  };
+  const traySvg = p => `<svg viewBox="0 0 32 32" width="30" height="30">${p.type === 'filter'
+    ? `<path d="M6 26 26 6" stroke="${col(p.pass)}" stroke-width="7" stroke-linecap="round" opacity=".75"/><g transform="translate(16 16) scale(4)"><path d="${SHAPE[p.pass]}" fill="#0b1d20"/></g>`
+    : TRAY_SVG[p.type] ?? ''}</svg>`;
+  function renderTray() {
+    const L = LEVELS[lvl], has = !demo && L.pieces.some(p => p.tray);
+    $('tray').hidden = !has;
+    if (!has) return;
+    const groups = new Map();
+    for (const p of pieces) if (p.tray) { const k = trayKey(p); const g = groups.get(k) ?? { p, n: 0 }; if (p.off) g.n++; groups.set(k, g); }
+    const html = [...groups.entries()].map(([k, g]) =>
+      `<button type="button" class="chip${g.n ? '' : ' empty'}" data-k="${k}" aria-label="${NAME[g.p.type]} ${g.n}개">${traySvg(g.p)}<b>${g.n}</b></button>`).join('');
+    if ($('tray').dataset.html !== html) { $('tray').dataset.html = html; $('tray').innerHTML = html; }
+  }
   function update() {
     const L = LEVELS[lvl];
+    renderTray();
     for (const p of pieces) {
       const f = Math.floor(p.a);
       if (p.tick !== undefined && f !== p.tick && !demo) { sfx.tick(((f % 15) + 15) % 15 === 0 || ((p.tick % 15) + 15) % 15 === 0); }
@@ -342,6 +375,8 @@
     const f = v => `${v.toFixed(1)}°`;
     for (const e of ev) {
       const c = `<span style="color:${col(e.lam)}">${e.lam}</span>`;
+      if (e.kind === 'pass') lines.push(`<p>${c} 통과</p>`);
+      if (e.kind === 'absorb') lines.push(`<p>${c} 흡수</p>`);
       if (e.kind === 'split') lines.push(`<p>${c} 입사 ${f(e.inc)} · 반사 50% · 통과 50%</p>`);
       if (e.kind === 'reflect') lines.push(`<p>${c} 입사 ${f(e.inc)} = 반사 ${f(e.inc)}</p>`);
       if (e.kind === 'enter') lines.push(`<p>${c} 들어감 ${f(e.inc)} → ${f(e.out)} · n ${e.n.toFixed(3)}</p>`);
@@ -372,15 +407,29 @@
     fx.rings.push({ x, y, r: big ? 20 : 14, vr: big ? 260 : 150, life: big ? 0.7 : 0.45, max: big ? 0.7 : 0.45, c, w: big ? 4 : 2.5 });
   }
 
+  function celebrate() {
+    if (!reduce) {
+      const cs = lams().map(col).concat(['#ffd400', '#fff4d6']);
+      for (let k = 0; k < 9; k++) setTimeout(() => {
+        const x = 120 + Math.random() * (W - 240), y = 80 + Math.random() * (H - 160), c = cs[k % cs.length];
+        burst(x, y, c, 22); ring(x, y, c, true);
+      }, 250 + k * 140);
+    }
+    [0, 4, 7, 12, 16].forEach((n, k) => tone(392 * 2 ** (n / 12), { dur: 0.9, type: 'triangle', vol: 0.05, at: 0.5 + k * 0.11 }));
+    music.duck(4); buzz([30, 60, 30, 60, 60]);
+  }
   function showWin() {
     const L = LEVELS[lvl];
     const nx = LEVELS[lvl + 1];
-    $('wnext').textContent = nx ? `다음 ${nx.code} ${nx.name}${nx.intro ? ` · 새 부품 ${INTRO[nx.intro].name}` : ''}` : '전부 클리어';
+    $('wnext').textContent = nx ? `다음 ${nx.code} ${nx.name}${nx.intro ? ` · 새로 나옴: ${INTRO[nx.intro].name}` : ''}` : '';
     const stageDone = LEVELS.filter(l => l.stage === L.stage).every(l => done.has(l.id));
     const all = LEVELS.every(l => done.has(l.id));
     $('winsmall').textContent = all ? 'ALL CLEAR' : stageDone ? `STAGE ${L.stage + 1} CLEAR` : 'CLEAR';
     $('wintext').textContent = `${L.code} ${L.name}`;
-    $('winsub').textContent = L.name;
+    const fresh = stageDone && !fx.stageWasDone;
+    $('winsub').textContent = all && fresh ? '모든 스테이지를 깼다' : fresh && STAGES[L.stage + 1] ? `STAGE ${L.stage + 2} ${STAGES[L.stage + 1].name} 열림` : '';
+    $('winsub').hidden = !$('winsub').textContent;
+    if (fresh) celebrate();
     $('next2').hidden = lvl === LEVELS.length - 1;
     $('win').classList.remove('mini');
     $('win').classList.add('on');
@@ -399,6 +448,12 @@
       turned = true;
     }
     if (turned) update();
+    for (const o of LEVELS[lvl].obstacles ?? []) if (o.gate !== undefined && result) {
+      const v = fx.gate.get(o) ?? 0, g = result.on.has(o.gate) ? 1 : 0;
+      if (g && v < 0.02 && !fx.gateSnd?.has(o)) { (fx.gateSnd ??= new Set()).add(o); sfx.gate(); }
+      if (!g) fx.gateSnd?.delete(o);
+      fx.gate.set(o, v + (g - v) * Math.min(1, dt * (reduce ? 99 : 7)));
+    }
     lift = pieces.map((_, i) => { const v = lift[i] ?? 0, g = drag?.i === i ? 1 : 0; return v + (g - v) * Math.min(1, dt * 16); });
     if (!result) return;
     const on = beamOn() >= 1;
@@ -528,6 +583,29 @@
     ctx.beginPath(); ctx.moveTo(f.x - 6, f.y - 6); ctx.lineTo(f.x + 6, f.y + 6); ctx.moveTo(f.x + 6, f.y - 6); ctx.lineTo(f.x - 6, f.y + 6); ctx.stroke();
   }
 
+  const wireFrom = (k, x, y, live) => {
+    const t = LEVELS[lvl].targets[k];
+    ctx.save(); ctx.lineCap = 'round';
+    ctx.strokeStyle = live ? '#ffd400' : 'rgba(255,212,0,.28)'; ctx.lineWidth = live ? 2.5 : 2; ctx.setLineDash([2, 7]);
+    ctx.lineDashOffset = live && !reduce ? -fx.t * 40 : 0;
+    ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(x, y); ctx.stroke(); ctx.restore();
+  };
+  function drawGate(o, open) {
+    const k = fx.gate.get(o) ?? (open ? 1 : 0);
+    ctx.save();
+    if (k < 0.99) {
+      ctx.globalAlpha = 1 - k;
+      ctx.fillStyle = 'rgba(0,0,0,.4)'; rrect(ctx, o.x + 5, o.y + 7, o.w, o.h, 6); ctx.fill();
+      ctx.fillStyle = '#2a2410'; rrect(ctx, o.x, o.y, o.w, o.h, 6); ctx.fill();
+      ctx.save(); rrect(ctx, o.x, o.y, o.w, o.h, 6); ctx.clip();
+      ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 6;
+      for (let q = -o.h; q < o.w + o.h; q += 18) { ctx.beginPath(); ctx.moveTo(o.x + q, o.y); ctx.lineTo(o.x + q + o.h, o.y + o.h); ctx.stroke(); }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
+    rrect(ctx, o.x + 0.75, o.y + 0.75, o.w - 1.5, o.h - 1.5, 5.5); ctx.stroke();
+    ctx.restore();
+  }
   function drawObstacle(o) {
     ctx.fillStyle = 'rgba(0,0,0,.4)'; rrect(ctx, o.x + 5, o.y + 7, o.w, o.h, 6); ctx.fill();
     const g = ctx.createLinearGradient(o.x, o.y, o.x, o.y + o.h);
@@ -563,6 +641,13 @@
       const body = Engine.geometry(p).poly;
       ctx.fillStyle = g; poly(ctx, body); ctx.fill();
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.lineJoin = 'miter'; poly(ctx, body); ctx.stroke();
+    } else if (p.type === 'filter') {
+      const fc = col(p.pass);
+      ctx.strokeStyle = '#0a1c1f'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+      ctx.strokeStyle = fc; ctx.globalAlpha = 0.55; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.strokeStyle = fc; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+      const gx = p.x + Math.cos(rad(p.a)) * p.len * 0.32, gy = p.y + Math.sin(rad(p.a)) * p.len * 0.32;
+      ctx.restore(); glyph(p.pass, gx, gy, 5.5, '#0b1d20', fc); ctx.save();
     } else if (p.type === 'splitter') {
       ctx.strokeStyle = '#0a1c1f'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
       ctx.strokeStyle = 'rgba(150,230,255,.55)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
@@ -594,7 +679,7 @@
     ctx.restore();
   }
 
-  const radius = p => p.type === 'mirror' || p.type === 'grating' || p.type === 'splitter' ? p.len / 2 : p.type === 'block' ? Math.hypot(p.w, p.h) / 2 : p.size * 0.72;
+  const radius = p => p.type === 'mirror' || p.type === 'grating' || p.type === 'splitter' || p.type === 'filter' ? p.len / 2 : p.type === 'block' ? Math.hypot(p.w, p.h) / 2 : p.size * 0.72;
   const ringIn = p => radius(p) + 10, ringOut = p => radius(p) + 10 + Math.max(30, tol() * 2);
   const ringR = p => (ringIn(p) + ringOut(p)) / 2;
   const knob = p => { const r = ringR(p), t = rad(p.a - 90); return [p.x + r * Math.cos(t), p.y + r * Math.sin(t)]; };
@@ -704,7 +789,9 @@
     ctx.fillStyle = '#0d2629'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.drawImage(board, ox, oy);
     ctx.setTransform(...worldXf(s, ox, oy));
-    (L.obstacles ?? []).forEach(drawObstacle);
+    for (const o of L.obstacles ?? []) if (o.gate !== undefined) wireFrom(o.gate, o.x + o.w / 2, o.y + o.h / 2, result.on.has(o.gate));
+    for (const l of L.lasers) if (l.need !== undefined) wireFrom(l.need, l.x, l.y, result.on.has(l.need));
+    (L.obstacles ?? []).forEach(o => (o.gate !== undefined ? drawGate(o, result.on.has(o.gate)) : drawObstacle(o)));
     L.targets.forEach((tg, i) => {
       const c = col(tg.lam) ?? '#ffffff', w = fx.full[i] ? 0 : fx.warm[i] * on;
       if (w > 0.02) {
@@ -744,17 +831,20 @@
       }
       drawForbid(f, hit);
     });
-    pieces.forEach((p, i) => { if (p.glass) withPiece(p, i, () => drawGlass(p)); });
+    pieces.forEach((p, i) => { if (p.glass && !p.off) withPiece(p, i, () => drawGlass(p)); });
     if (on > 0) drawBeams(on, t);
-    pieces.forEach((p, i) => { if (!p.glass) withPiece(p, i, () => drawLine(p)); });
-    L.lasers.forEach(drawLaser);
-    if (!demo) pieces.forEach((p, i) => withPiece(p, i, () => drawBadge(p)));
+    pieces.forEach((p, i) => { if (!p.glass && !p.off) withPiece(p, i, () => drawLine(p)); });
+    L.lasers.forEach(l => {
+      const dim = l.need !== undefined && !result.on.has(l.need);
+      ctx.save(); if (dim) ctx.globalAlpha = 0.45; drawLaser(l); ctx.restore();
+    });
+    if (!demo) pieces.forEach((p, i) => { if (!p.off) withPiece(p, i, () => drawBadge(p)); });
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (const r of fx.rings) { ctx.globalAlpha = r.life / r.max; ctx.strokeStyle = r.c; ctx.lineWidth = r.w; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 7); ctx.stroke(); }
     for (const p of fx.parts) { ctx.globalAlpha = p.life / p.max; ctx.fillStyle = p.c; ctx.fillRect(p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz); }
     ctx.restore();
-    if (pieces[sel] && intro(sel).a >= 1) drawSelection(pieces[sel]);
+    if (pieces[sel] && !pieces[sel].off && intro(sel).a >= 1) drawSelection(pieces[sel]);
     if (showHint) {
       ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = 'rgba(255,244,214,.7)'; ctx.lineWidth = 1.6;
       for (const p of pieces) {
@@ -789,6 +879,7 @@
   function pick(x, y) {
     const t = tol();
     for (let i = pieces.length - 1; i >= 0; i--) {
+      if (pieces[i].off) continue;
       const g = Engine.geometry(pieces[i]);
       if (Math.hypot(x - pieces[i].x, y - pieces[i].y) < t) return i;
       if (g.line && segDist(x, y, ...g.line) < t) return i;
@@ -841,9 +932,31 @@
     }
     update();
   });
-  const endDrag = () => {
+  const outside = e => { const r = cv.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  $('tray').addEventListener('pointerdown', e => {
+    const c = e.target.closest('.chip');
+    if (!c || demo) return;
+    const i = pieces.findIndex(p => p.off && trayKey(p) === c.dataset.k);
+    if (i < 0) { sfx.deny(); return; }
+    e.preventDefault();
+    const before = JSON.stringify(pieces.map(pose));
+    const p = pieces[i], [x, y] = toWorld(e);
+    Object.assign(p, { off: false, x: clamp(Math.round(x / GRID) * GRID, 25, W - 25), y: clamp(Math.round(y / GRID) * GRID, 25, H - 25) });
+    p.ta = p.a; lift[i] = 1;
+    sel = i;
+    drag = { mode: 'move', i, dx: 0, dy: 0, before, tray: true };
+    cv.setPointerCapture(e.pointerId);
+    sfx.pick(); buzz(6);
+    update();
+  });
+  const endDrag = e => {
     if (!drag) return;
     const p = pieces[drag.i];
+    if (p.tray && drag.mode === 'move' && e && outside(e)) {
+      p.off = true; sel = -1;
+      if (drag.before !== JSON.stringify(pieces.map(pose))) { undo.push(drag.before); ops++; lastTag = ''; }
+      sfx.off(); drag = null; update(); return;
+    }
     if (drag.before !== JSON.stringify(pieces.map(pose))) { undo.push(drag.before); ops++; lastTag = ''; }
     if (drag.mode === 'move') { sfx.drop(); buzz(10); ring(p.x, p.y, 'rgba(255,212,0,.8)'); }
     else sfx.drop();
@@ -869,7 +982,7 @@
       ArrowLeft: () => move(-st, 0), ArrowRight: () => move(st, 0), ArrowUp: () => move(0, -st), ArrowDown: () => move(0, st),
       q: () => rotate(-1), Q: () => rotate(-0.1), e: () => rotate(1), E: () => rotate(0.1),
       z: doUndo, Z: doUndo, '[': () => stepLpm(-1), ']': () => stepLpm(1),
-      Tab: () => { const ids = pieces.map((p, j) => j).filter(j => kind(pieces[j]) !== 'fixed'); if (ids.length) { sel = ids[(ids.indexOf(sel) + (e.shiftKey ? ids.length - 1 : 1)) % ids.length]; sfx.ui(); update(); } },
+      Tab: () => { const ids = pieces.map((p, j) => j).filter(j => !pieces[j].off && kind(pieces[j]) !== 'fixed'); if (ids.length) { sel = ids[(ids.indexOf(sel) + (e.shiftKey ? ids.length - 1 : 1)) % ids.length]; sfx.ui(); update(); } },
     }[k];
     if (!act) return;
     e.preventDefault();
@@ -948,7 +1061,7 @@
     b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); rotate(by); } });
   }
   $('undo').addEventListener('click', doUndo);
-  $('reset').addEventListener('click', () => { snapshotUndo(); freshPieces(LEVELS[lvl]).forEach((q, j) => Object.assign(pieces[j], { x: q.x, y: q.y, lpm: q.lpm, ta: q.a })); sfx.drop(); fx.introT = 0; update(); });
+  $('reset').addEventListener('click', () => { snapshotUndo(); freshPieces(LEVELS[lvl]).forEach((q, j) => Object.assign(pieces[j], { x: q.x, y: q.y, lpm: q.lpm, ta: q.a, off: q.off })); if (!pieces[sel] || pieces[sel].off) sel = -1; sfx.drop(); fx.introT = 0; update(); });
   $('hintBtn').addEventListener('click', () => {
     sfx.ui();
     if ($('hint').hidden) { $('hint').hidden = false; $('hintBtn').setAttribute('aria-pressed', 'true'); }

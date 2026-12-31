@@ -96,6 +96,13 @@ body.menu .top,body.menu .bot,body.menu .card,body.menu .lpm{visibility:hidden}
 .nd.next{border-color:var(--cream);animation:pulse 1.6s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,244,214,.55)}100%{box-shadow:0 0 0 14px rgba(255,244,214,0)}}
 .back{position:absolute;top:max(16px,env(safe-area-inset-top));left:16px}
+.tray{flex-basis:100%;display:flex;justify-content:center;gap:10px;order:-1;margin-bottom:2px}
+.tray[hidden]{display:none}
+.chip{position:relative;width:58px;height:52px;border-radius:14px;border:2px solid rgba(255,212,0,.55);background:#14353a;display:grid;place-items:center;cursor:grab;touch-action:none;transition:transform .15s}
+.chip:active{transform:scale(.94);cursor:grabbing}
+.chip b{position:absolute;right:-6px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#ffd400;color:#141200;font:800 12px/20px var(--disp);text-align:center}
+.chip.empty{opacity:.35;border-color:var(--line)}
+.chip.empty b{background:var(--line);color:var(--dim)}
 .wstars{display:flex;gap:6px;margin:6px 0 2px}
 .wstars i{font-style:normal;font-size:30px;line-height:1;color:rgba(16,41,44,.18);transform:scale(.6);transition:transform .35s cubic-bezier(.34,1.8,.64,1),color .15s}
 .wstars i.on{color:#e0a800;transform:scale(1);text-shadow:0 2px 0 #b07f00}
@@ -118,6 +125,8 @@ body.menu .top,body.menu .bot,body.menu .card,body.menu .lpm{visibility:hidden}
 .nd.shake{animation:shake .35s}
 @keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 .nodes{padding-bottom:16px}
+.nd{white-space:nowrap}
+@container (max-width:560px){.nodes{flex-wrap:wrap;gap:10px;justify-content:flex-start}.nodes i{display:none}.nd{width:44px;height:44px;font-size:13px}}
 .ghost.small{height:44px;min-width:0;padding:0 16px;font-size:14px;margin-top:22px;opacity:.7}
 @media(max-width:640px){.top{flex-wrap:wrap;min-height:0;gap:8px}.lvt span{display:none}.bot{gap:6px}.rb{min-width:44px;height:44px}.ib{width:44px;height:44px}.sep{display:none}.win{padding:18px 14px 14px;width:max-content;max-width:calc(100% - 24px)}.win button{padding:0 12px}.card{top:auto;bottom:10px;right:50%;transform:translateX(50%)}}
 @media(prefers-reduced-motion:reduce){.win,.screen,.pip,.nd,.wstars i{transition:none}.nd.next,.intro,.nd.shake{animation:none}}
@@ -142,6 +151,7 @@ body.menu .top,body.menu .bot,body.menu .card,body.menu .lpm{visibility:hidden}
     <div class="win" id="win" role="status"><small id="winsmall">CLEAR</small><b id="wintext">완료</b><span id="winsub"></span><span class="wnext" id="wnext"></span><div class="wb"><button type="button" class="menu" id="winMenu">레벨</button><button type="button" class="stay" id="stay">계속 보기</button><button type="button" class="go" id="next2">다음</button></div></div>
   </div>
   <div class="bot">
+    <div class="tray" id="tray" hidden></div>
     <button class="ib" id="undo" type="button" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="ib" id="reset" type="button" aria-label="처음 배치"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
     <button class="ib" id="hintBtn" type="button" aria-label="힌트"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>

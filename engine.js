@@ -14,7 +14,7 @@ const Engine = (() => {
   function geometry(p) {
     const c = Math.cos(rad(p.a)), s = Math.sin(rad(p.a));
     const T = ([u, v]) => [p.x + u * c - v * s, p.y + u * s + v * c];
-    if (p.type === 'grating' || p.type === 'splitter') {
+    if (p.type === 'grating' || p.type === 'splitter' || p.type === 'filter') {
       const L = p.len / 2;
       return { line: [T([-L, 0]), T([L, 0])] };
     }
@@ -38,17 +38,18 @@ const Engine = (() => {
     return { segs: q.map((a, i) => [a, q[(i + 1) % 4]]), start: T([31, 0]), dir: [c, s] };
   }
 
-  function surfaces(L, P) {
+  function surfaces(L, P, on) {
     const segs = [], circles = [];
     let id = 0;
     const add = (a, b, kind, extra = {}) => segs.push({ id: id++, a, b, kind, ...extra });
     for (const [a, b] of rectSegs(0, 0, W, H)) add(a, b, 'wall');
-    for (const o of L.obstacles ?? []) for (const [a, b] of rectSegs(o.x, o.y, o.w, o.h)) add(a, b, 'wall');
+    for (const o of L.obstacles ?? []) if (o.gate === undefined || !on.has(o.gate)) for (const [a, b] of rectSegs(o.x, o.y, o.w, o.h)) add(a, b, 'wall');
     for (const l of L.lasers) for (const [a, b] of laserGeom(l).segs) add(a, b, 'wall');
     P.forEach((p, pi) => {
+      if (p.off) return;
       const g = geometry(p);
       if (g.line) {
-        add(g.line[0], g.line[1], p.type, { piece: pi, d: p.type === 'grating' ? 1e6 / p.lpm : 0 });
+        add(g.line[0], g.line[1], p.type, { piece: pi, d: p.type === 'grating' ? 1e6 / p.lpm : 0, pass: p.pass });
         return;
       }
       const cx = g.poly.reduce((s, q) => s + q[0], 0) / g.poly.length;
@@ -103,13 +104,26 @@ const Engine = (() => {
     return out;
   }
 
+  // Gates and relay lasers depend on which targets are lit, so trace until that set stops changing.
   function trace(L, P) {
-    const S = surfaces(L, P);
+    let on = new Set(), r;
+    for (let k = 0; k < 8; k++) {
+      r = traceOnce(L, P, on);
+      const now = new Set(r.full.flatMap((f, i) => (f ? [i] : [])));
+      if (now.size === on.size && [...now].every(i => on.has(i))) break;
+      on = now;
+    }
+    return { ...r, on };
+  }
+
+  function traceOnce(L, P, on) {
+    const S = surfaces(L, P, on);
     const beams = [], events = [];
     const lit = (L.targets ?? []).map(() => new Set());
     const burnt = (L.forbid ?? []).map(() => false);
     const queue = [];
     for (const l of L.lasers) {
+      if (l.need !== undefined && !on.has(l.need)) continue;
       const g = laserGeom(l);
       for (const lam of l.lam) queue.push({ x: g.start[0], y: g.start[1], dx: g.dir[0], dy: g.dir[1], lam, I: 1, depth: 0, skip: -1, src: L.lasers.indexOf(l), ph: 0, n: 1 });
     }
@@ -145,6 +159,9 @@ const Engine = (() => {
         next(r.dx - 2 * dn * nx, r.dy - 2 * dn * ny, r.I * 0.5, Math.PI / 2);
         next(r.dx, r.dy, r.I * 0.5);
         events.push({ piece: best.piece, kind: 'split', lam: r.lam, inc });
+      } else if (best.kind === 'filter') {
+        if (r.lam === best.pass) next(r.dx, r.dy, r.I * 0.92);
+        events.push({ piece: best.piece, kind: r.lam === best.pass ? 'pass' : 'absorb', lam: r.lam, inc });
       } else if (best.kind === 'grating') {
         const si = r.dx * tx + r.dy * ty, sg = Math.sign(dn) || 1;
         const orders = [];
@@ -186,9 +203,9 @@ const Engine = (() => {
       if (t.only && e.some(([lam, I]) => +lam !== t.lam && I >= 0.04)) return;
       for (const [lam, I] of e) if (I >= (t.min ?? 0.04)) lit[i].add(+lam);
     });
-    const ok = (L.targets ?? []).every((t, i) => t.lam ? lit[i].has(t.lam) : lit[i].size > 0);
-    const solved = ok && !burnt.some(Boolean);
-    return { beams, events, lit, burnt, solved, level };
+    const full = (L.targets ?? []).map((t, i) => (t.lam ? lit[i].has(t.lam) : lit[i].size > 0));
+    const solved = full.every(Boolean) && !burnt.some(Boolean);
+    return { beams, events, lit, burnt, solved, level, full };
   }
 
   return { W, H, MIRROR_T, GLASS, LAM, WAVE, index, geometry, laserGeom, trace, rad, deg };
