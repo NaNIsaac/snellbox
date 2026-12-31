@@ -58,7 +58,7 @@
     forbid: { name: '경보 센서', text: '빛이 닿으면 경보. 울리는 동안은 클리어 불가.', how: '닿기 전에 가로채라.',
       svg: `${laser(14, 45)}${beam('8,45 118,45', R)}<circle cx="132" cy="45" r="16" fill="#ffd400"/><circle cx="132" cy="45" r="10" fill="#ff3b2f"/><path d="M127 40l10 10M137 40l-10 10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>` },
     splitter: { name: '빔 분할기', text: '반은 반사, 반은 통과. 한 줄기로 두 곳을 켠다.', how: '돌려서 반사되는 쪽을 정한다.',
-      svg: `${laser(14, 50)}${beam('8,50 80,50 152,50', G, 0.7)}${beam('80,50 80,6', G, 0.7)}<line x1="66" y1="64" x2="94" y2="36" stroke="#96e6ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="5 3"/>` },
+      svg: `${laser(14, 50)}${beam('8,50 80,50 152,50', G, 0.7)}${beam('80,50 80,6', G, 0.7)}<rect x="66" y="36" width="28" height="28" fill="rgba(150,230,255,.18)" stroke="#bef0ff" stroke-width="1.8"/><line x1="66" y1="64" x2="94" y2="36" stroke="#96e6ff" stroke-width="3" stroke-dasharray="5 3"/>` },
     block: { name: '유리판', text: '비스듬히 지난 빛은 방향 그대로, 옆으로만 밀린다. 많이 기울일수록 많이.', how: '돌리기만 된다.',
       svg: `${laser(14, 34)}<polygon points="56,18 78,10 104,72 82,80" fill="rgba(190,220,255,.3)" stroke="#cfe6ff" stroke-width="2"/>${beam('8,34 62,34 98,56 152,56', R)}` },
     rt: { name: '직각 프리즘', text: '임계각보다 비스듬히 닿은 빛은 못 나가고 전부 반사된다(전반사). 거울 대신.', how: '빗면이 빛을 45°로 받게.',
@@ -298,7 +298,7 @@
   const trayKey = p => `${p.type}|${p.pass ?? ''}|${p.glass ?? ''}|${p.len ?? p.size ?? ''}`;
   const TRAY_SVG = {
     mirror: '<path d="M6 26 26 6" stroke="#e8eef0" stroke-width="5" stroke-linecap="round"/>',
-    splitter: '<path d="M6 26 26 6" stroke="#96e6ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 3"/>',
+    splitter: '<path d="M6 6H26V26H6Z" fill="rgba(150,230,255,.18)" stroke="#bef0ff" stroke-width="1.8"/><path d="M6 26 26 6" stroke="#96e6ff" stroke-width="3" stroke-dasharray="4 3"/>',
     rt: '<path d="M7 25V7h0L25 25Z" fill="rgba(180,250,240,.35)" stroke="#bff8ee" stroke-width="2"/>',
     prism: '<path d="M16 5 27 26H5Z" fill="rgba(190,220,255,.35)" stroke="#cfe6ff" stroke-width="2"/>',
     block: '<rect x="11" y="5" width="10" height="22" rx="1" fill="rgba(190,220,255,.35)" stroke="#cfe6ff" stroke-width="2"/>',
@@ -651,9 +651,12 @@
       const gx = p.x + Math.cos(rad(p.a)) * p.len * 0.32, gy = p.y + Math.sin(rad(p.a)) * p.len * 0.32;
       ctx.restore(); glyph(p.pass, gx, gy, 5.5, '#0b1d20', fc); ctx.save();
     } else if (p.type === 'splitter') {
-      ctx.strokeStyle = '#0a1c1f'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
-      ctx.strokeStyle = 'rgba(150,230,255,.55)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); ctx.setLineDash([]);
+      // A glass cube with the coating on its diagonal, so it never reads as a mirror.
+      const cube = [a, [p.x - s, p.y + c], b, [p.x + s, p.y - c]];
+      ctx.fillStyle = 'rgba(150,230,255,.16)'; poly(ctx, cube); ctx.fill();
+      ctx.strokeStyle = 'rgba(190,240,255,.75)'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; poly(ctx, cube); ctx.stroke();
+      ctx.strokeStyle = '#0a1c1f'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+      ctx.strokeStyle = '#96e6ff'; ctx.lineWidth = 3.5; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); ctx.setLineDash([]);
     } else {
       const g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
       ['#ff4d6d', '#ffd23f', '#3dffa0', '#3fa8ff', '#b04dff'].forEach((cc, i) => g.addColorStop(i / 4, cc));
