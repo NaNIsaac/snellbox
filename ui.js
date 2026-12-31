@@ -122,9 +122,10 @@
       const d = ac.createDelay(1); d.delayTime.value = EIGHTH * 3;
       const fb = ac.createGain(); fb.gain.value = 0.38;
       wet = ac.createGain(); wet.gain.value = 0.3;
-      bus.connect(lp).connect(ac.destination);
+      const comp = ac.createDynamicsCompressor();
+      bus.connect(lp).connect(comp).connect(ac.destination);
       lp.connect(d).connect(fb).connect(d);
-      d.connect(wet).connect(ac.destination);
+      d.connect(wet).connect(comp);
     }
     function voice(f, t, dur, { type = 'sine', vol = 0.05, atk = 0.01, det = 0 } = {}) {
       const g = ac.createGain();
@@ -143,15 +144,15 @@
       while (next < ac.currentTime + 0.25) {
         const bar = Math.floor(step / 8) % S.chords.length, ch = S.chords[bar], k = step % 8;
         if (k === 0) {
-          for (const n of ch) voice(midi(S.root - 12 + n), next, EIGHTH * 8.6, { type: 'triangle', vol: 0.016 * duck, atk: 0.9, det: 7 });
-          voice(midi(S.root - 24 + ch[0]), next, EIGHTH * 7, { vol: 0.05 * duck, atk: 0.05 });
+          for (const n of ch) voice(midi(S.root + n), next, EIGHTH * 8.6, { type: 'triangle', vol: 0.03 * duck, atk: 0.9, det: 7 });
+          voice(midi(S.root - 12 + ch[0]), next, EIGHTH * 7, { type: 'triangle', vol: 0.07 * duck, atk: 0.05 });
         }
         if (S.arp) {
           const n = ch[S.arp[k]] + 12;
-          voice(midi(S.root + n), next, EIGHTH * 1.6, { type: 'triangle', vol: 0.03 * duck });
+          voice(midi(S.root + 12 + n), next, EIGHTH * 1.6, { type: 'triangle', vol: 0.06 * duck });
         } else if (Math.random() < S.dens) {
           const n = S.scale[Math.floor(Math.random() * S.scale.length)] + (Math.random() < 0.35 ? 12 : 0);
-          voice(midi(S.root + n), next, EIGHTH * 3, { vol: 0.035 * duck, atk: 0.004 });
+          voice(midi(S.root + 12 + n), next, EIGHTH * 3, { type: 'triangle', vol: 0.07 * duck, atk: 0.004 });
         }
         next += EIGHTH; step++;
       }
@@ -184,7 +185,11 @@
       duck(sec) { duck = 0.35; setTimeout(() => { duck = 1; }, sec * 1000); },
     };
   })();
-  const unlock = () => { audio(); setTimeout(music.sync, 0); };
+  const unlock = () => {
+    const c = audio();
+    if (c && !c.onstatechange) c.onstatechange = music.sync;
+    setTimeout(music.sync, 0);
+  };
   addEventListener('pointerdown', unlock, true);
   addEventListener('keydown', unlock, true);
 
