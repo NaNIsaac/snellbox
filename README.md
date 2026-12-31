@@ -44,6 +44,9 @@ Pieces in the tray under the board are dragged onto it and dragged off the board
 opens and a relay laser switches on while the detector it is wired to is lit. Each new piece is introduced by a card, practised in a level built around it, and then combined with
 earlier pieces.
 
+The lab, on the title and stage screens, is a sandbox with no goal: a white laser and every piece in the
+tray. The hint button shows a written hint first, then one piece's solution position per press.
+
 ## Controls
 
 | Action | Mouse and keyboard | Touch |

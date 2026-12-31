@@ -45,6 +45,8 @@
     get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
+  const PUZZLES = [...LEVELS];
+  LEVELS.push(LAB);
   const done = new Set(store.get('snellbox.done', []));
   let openAll = store.get('snellbox.all', false);
   const R = '#ff4a3d', G = '#4dff6e', V = '#a35cff';
@@ -85,7 +87,7 @@
   const col = lam => PAL[lam]?.[cb ? 1 : 0];
   const lamName = lam => LAMNAMES[cb ? 1 : 0][lam];
 
-  let lvl = 0, pieces = [], sel = -1, undo = [], result = null, showHint = false, demo = false, screen = 'title';
+  let lvl = 0, pieces = [], sel = -1, undo = [], result = null, showHint = 0, demo = false, screen = 'title';
   let port = false, board = null, drag = null, lift = [], ops = 0, lastTag = '', lastAt = 0;
 
   let ac = null;
@@ -229,10 +231,10 @@
     else if (saved?.length === pieces.length) saved.forEach((s, j) => Object.assign(pieces[j], s));
     pieces.forEach(settle);
     sel = asDemo ? -1 : pieces.findIndex(p => !p.off && (p.move || p.rot || p.choices));
-    undo = []; ops = 0; lastTag = ''; showHint = false;
+    undo = []; ops = 0; lastTag = ''; showHint = 0;
     fx.stageWasDone = LEVELS.filter(l => l.stage === L.stage).every(l => done.has(l.id));
     $('introWrap').hidden = true;
-    if (screen === 'game' && !asDemo) music.play(`s${LEVELS[i].stage}`);
+    if (screen === 'game' && !asDemo) music.play(L.lab ? 'title' : `s${L.stage}`);
     Object.assign(fx, { introT: 0, hit: 0, shake: 0, flash: 0, charge: L.targets.map(() => 0), full: L.targets.map(() => false), warm: L.targets.map(() => 0), wasBurnt: [], won: false, parts: [], rings: [] });
     lift = pieces.map(() => 0);
     $('win').classList.remove('on', 'mini');
@@ -420,17 +422,17 @@
   }
   function showWin() {
     const L = LEVELS[lvl];
-    const nx = LEVELS[lvl + 1];
+    const nx = PUZZLES[lvl + 1];
     $('wnext').textContent = nx ? `다음 ${nx.code} ${nx.name}${nx.intro ? ` · 새로 나옴: ${INTRO[nx.intro].name}` : ''}` : '';
     const stageDone = LEVELS.filter(l => l.stage === L.stage).every(l => done.has(l.id));
-    const all = LEVELS.every(l => done.has(l.id));
+    const all = PUZZLES.every(l => done.has(l.id));
     $('winsmall').textContent = all ? 'ALL CLEAR' : stageDone ? `STAGE ${L.stage + 1} CLEAR` : 'CLEAR';
     $('wintext').textContent = `${L.code} ${L.name}`;
     const fresh = stageDone && !fx.stageWasDone;
     $('winsub').textContent = all && fresh ? '모든 스테이지를 깼다' : fresh && STAGES[L.stage + 1] ? `STAGE ${L.stage + 2} ${STAGES[L.stage + 1].name} 열림` : '';
     $('winsub').hidden = !$('winsub').textContent;
     if (fresh) celebrate();
-    $('next2').hidden = lvl === LEVELS.length - 1;
+    $('next2').hidden = lvl >= PUZZLES.length - 1;
     $('win').classList.remove('mini');
     $('win').classList.add('on');
   }
@@ -847,7 +849,7 @@
     if (pieces[sel] && !pieces[sel].off && intro(sel).a >= 1) drawSelection(pieces[sel]);
     if (showHint) {
       ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = 'rgba(255,244,214,.7)'; ctx.lineWidth = 1.6;
-      for (const p of pieces) {
+      for (const p of hintOrder().slice(0, showHint)) {
         const g = Engine.geometry({ ...p, ...p.sol });
         if (g.line) { ctx.beginPath(); ctx.moveTo(...g.line[0]); ctx.lineTo(...g.line[1]); ctx.stroke(); }
         else { poly(ctx, g.poly); ctx.stroke(); }
@@ -925,7 +927,7 @@
     } else {
       let a = Math.round((drag.a0 + angDiff(drag.g0, deg(Math.atan2(y - p.y, x - p.x)))) * 10) / 10;
       const r15 = Math.round(a / 15) * 15;
-      if (Math.abs(a - r15) <= 0.6) { if (p.a !== norm(r15)) buzz(4); a = r15; }
+      if (Math.abs(a - r15) <= (r15 % 45 === 0 ? 3 : 1.5)) { if (p.a !== norm(r15)) buzz(4); a = r15; }
       a = norm(a);
       if (a === p.a) return;
       p.a = p.ta = a;
@@ -997,14 +999,14 @@
     if (name !== 'game') $('win').classList.remove('on', 'mini');
     if (name === 'select') renderSelect();
     if (name === 'game') cv.focus({ preventScroll: true });
-    music.play(name === 'game' ? `s${LEVELS[lvl].stage}` : 'title');
+    music.play(name === 'game' && !LEVELS[lvl].lab ? `s${LEVELS[lvl].stage}` : 'title');
     update();
   }
   function renderSelect() {
-    const n = LEVELS.filter(l => done.has(l.id)).length;
-    $('progress').textContent = `${n} / ${LEVELS.length} 레벨 완료`;
+    const n = PUZZLES.filter(l => done.has(l.id)).length;
+    $('progress').textContent = `${n} / ${PUZZLES.length} 레벨 완료`;
     $('allBtn').textContent = openAll ? '레벨 잠금 켜기' : '모든 레벨 열기';
-    const next = LEVELS.find((l, i) => !done.has(l.id) && unlocked(i));
+    const next = PUZZLES.find((l, i) => !done.has(l.id) && unlocked(i));
     $('stages').innerHTML = STAGES.map((st, si) => {
       const ls = LEVELS.filter(l => l.stage === si);
       const nodes = ls.map((l, j) => {
@@ -1037,7 +1039,9 @@
     if (!unlocked(i)) { sfx.deny(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
     play(i);
   });
-  $('play').addEventListener('click', () => { const f = LEVELS.findIndex((l, i) => !done.has(l.id) && unlocked(i)); play(f < 0 ? 0 : f); });
+  $('play').addEventListener('click', () => { const f = PUZZLES.findIndex((l, i) => !done.has(l.id) && unlocked(i)); play(f < 0 ? 0 : f); });
+  $('labBtn').addEventListener('click', () => play(LEVELS.length - 1));
+  $('labBtn2').addEventListener('click', () => play(LEVELS.length - 1));
   $('introGo').addEventListener('click', () => { $('introWrap').hidden = true; sfx.ui(); cv.focus({ preventScroll: true }); });
   $('allBtn').addEventListener('click', () => { openAll = !openAll; store.set('snellbox.all', openAll); sfx.ui(); renderSelect(); });
   $('toSelect').addEventListener('click', () => { sfx.ui(); show('select'); });
@@ -1045,7 +1049,7 @@
   $('menu').addEventListener('click', () => { sfx.ui(); show('select'); });
   $('winMenu').addEventListener('click', () => { sfx.ui(); show('select'); });
   $('stay').addEventListener('click', () => { sfx.ui(); $('win').classList.add('mini'); });
-  $('next2').addEventListener('click', () => { if (lvl < LEVELS.length - 1) play(lvl + 1); });
+  $('next2').addEventListener('click', () => { if (lvl < PUZZLES.length - 1) play(lvl + 1); });
   $('lpm').addEventListener('click', e => { const b = e.target.closest('[data-lpm]'); if (b) setLpm(+b.dataset.lpm); });
   for (const [id, by] of [['r-5', -1], ['r-1', -0.1], ['r+1', 0.1], ['r+5', 1]]) {
     const b = $(id);
@@ -1062,11 +1066,18 @@
   }
   $('undo').addEventListener('click', doUndo);
   $('reset').addEventListener('click', () => { snapshotUndo(); freshPieces(LEVELS[lvl]).forEach((q, j) => Object.assign(pieces[j], { x: q.x, y: q.y, lpm: q.lpm, ta: q.a, off: q.off })); if (!pieces[sel] || pieces[sel].off) sel = -1; sfx.drop(); fx.introT = 0; update(); });
+  // Pieces already in their solution pose are skipped, so each press reveals something new.
+  const placed = p => !p.off && Math.hypot(p.x - p.sol.x, p.y - p.sol.y) < 13 && Math.abs(((angDiff(p.a, p.sol.a) % 180) + 270) % 180 - 90) < 1.5;
+  const hintOrder = () => {
+    const ps = LEVELS[lvl].lab ? [] : pieces.filter(p => (p.move || p.rot) && !p.sol.off);
+    return [...ps.filter(p => !placed(p)), ...ps.filter(placed)];
+  };
   $('hintBtn').addEventListener('click', () => {
     sfx.ui();
     if ($('hint').hidden) { $('hint').hidden = false; $('hintBtn').setAttribute('aria-pressed', 'true'); }
-    else if (!showHint) showHint = true;
-    else { showHint = false; $('hint').hidden = true; $('hintBtn').setAttribute('aria-pressed', 'false'); }
+    else if (showHint < hintOrder().length) showHint++;
+    else { showHint = 0; $('hint').hidden = true; $('hintBtn').setAttribute('aria-pressed', 'false'); }
+    $('hint').dataset.more = showHint < hintOrder().length ? `한 번 더 누르면 ${showHint ? '다음 ' : ''}부품 자리를 보여 준다` : '';
   });
   const syncToggles = () => {
     $('cbBtn').setAttribute('aria-pressed', String(cb));

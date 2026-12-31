@@ -96,6 +96,8 @@ body.menu .top,body.menu .bot,body.menu .card,body.menu .lpm{visibility:hidden}
 .nd.next{border-color:var(--cream);animation:pulse 1.6s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,244,214,.55)}100%{box-shadow:0 0 0 14px rgba(255,244,214,0)}}
 .back{position:absolute;top:max(16px,env(safe-area-inset-top));left:16px}
+.selfoot{display:flex;gap:10px;justify-content:center}
+.hint[data-more]:not([data-more=''])::after{content:attr(data-more);display:block;margin-top:6px;font-size:12px;opacity:.6}
 .tray{flex-basis:100%;display:flex;justify-content:center;gap:10px;order:-1;margin-bottom:2px}
 .tray[hidden]{display:none}
 .chip{position:relative;width:58px;height:52px;border-radius:14px;border:2px solid rgba(255,212,0,.55);background:#14353a;display:grid;place-items:center;cursor:grab;touch-action:none;transition:transform .15s}
@@ -103,6 +105,7 @@ body.menu .top,body.menu .bot,body.menu .card,body.menu .lpm{visibility:hidden}
 .chip b{position:absolute;right:-6px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#ffd400;color:#141200;font:800 12px/20px var(--disp);text-align:center}
 .chip.empty{opacity:.35;border-color:var(--line)}
 .chip.empty b{background:var(--line);color:var(--dim)}
+@media(max-width:640px){.tray{gap:7px;flex-wrap:wrap}.chip{width:44px;height:46px;border-radius:12px}.chip svg{width:24px;height:24px}}
 .wstars{display:flex;gap:6px;margin:6px 0 2px}
 .wstars i{font-style:normal;font-size:30px;line-height:1;color:rgba(16,41,44,.18);transform:scale(.6);transition:transform .35s cubic-bezier(.34,1.8,.64,1),color .15s}
 .wstars i.on{color:#e0a800;transform:scale(1);text-shadow:0 2px 0 #b07f00}
@@ -171,6 +174,7 @@ body.menu .top,body.menu .bot,body.menu .card,body.menu .lpm{visibility:hidden}
   <p>거울과 유리와 격자로 빛의 길을 여는 광학 퍼즐</p>
   <button class="big" id="play" type="button">시작</button>
   <button class="ghost" id="toSelect" type="button">레벨 선택</button>
+  <button class="ghost small" id="labBtn" type="button">실험실</button>
   <div class="foot">반사 · 굴절 · 회절 · 간섭을 실제 식으로 계산한다</div>
 </section>
 
@@ -179,7 +183,7 @@ body.menu .top,body.menu .bot,body.menu .card,body.menu .lpm{visibility:hidden}
   <h2>스테이지</h2>
   <p class="sub" id="progress"></p>
   <div class="stages" id="stages"></div>
-  <button type="button" class="ghost small" id="allBtn">모든 레벨 열기</button>
+  <div class="selfoot"><button type="button" class="ghost small" id="labBtn2">실험실</button><button type="button" class="ghost small" id="allBtn">모든 레벨 열기</button></div>
 </section>
 
 <script src="engine.js"></script>
